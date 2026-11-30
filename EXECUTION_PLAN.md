@@ -233,6 +233,7 @@ Use the format below. Fill in "Work done" with facts: commands run, numbers seen
 
 - [ ] **Phase 1: Package skeleton**
   - Previous phase: facts verified; decisions Q-1 to Q-5 recorded.
+  - Create `.gitattributes` containing `* text=auto eol=lf`. Git on this machine converts LF to CRLF on checkout (seen on 2026-11-30), which would make the copied files differ from the commit and break the byte-for-byte checks in Phases 2, 3 and 8.
   - Create `.gitignore`. List only what later phases produce: `node_modules/`, `*.tgz`, `*.log`, `.env`; Python build output and venvs if Phase 7 needs them.
   - Create `package.json`:
     - `name` and `version` from Q-1, and a `description`
