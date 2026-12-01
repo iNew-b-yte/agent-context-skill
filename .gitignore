@@ -1,0 +1,12 @@
+node_modules/
+*.tgz
+*.log
+.env
+
+# Python launcher (Phase 9): build output and virtual environments
+python/build/
+python/dist/
+*.egg-info/
+__pycache__/
+.venv/
+venv/

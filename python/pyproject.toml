@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agent-context-skill"
+dynamic = ["version"]
+description = "Launcher that runs the same-version agent-context-skill npm package; needs Node.js 18 or newer on PATH."
+authors = [{ name = "Naveen Kumar" }]
+license = "MIT"
+
+[project.scripts]
+agent-context-skill = "agent_context_skill.cli:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "agent_context_skill.constants.VERSION" }
