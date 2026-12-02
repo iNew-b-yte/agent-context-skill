@@ -1,0 +1,61 @@
+{
+  "session_id": "c0a90c8a-3732-4706-88a5-f0ef31d79644",
+  "transcript_path": "{{HOME}}\\.claude\\projects\\{{PROJECT_SLUG}}\\c0a90c8a-3732-4706-88a5-f0ef31d79644.jsonl",
+  "cwd": "{{PROJECT}}",
+  "scratchpad_dir": "{{HOME}}\\AppData\\Local\\Temp\\claude\\e04f642e51de8224\\c0a90c8a-3732-4706-88a5-f0ef31d79644\\scratchpad",
+  "prompt_id": "b3da894b-a472-4b3c-a019-36e7f22f030f",
+  "permission_mode": "auto",
+  "effort": {
+    "level": "medium"
+  },
+  "hook_event_name": "PostToolUse",
+  "tool_name": "AskUserQuestion",
+  "tool_input": {
+    "questions": [
+      {
+        "question": "Should I use this format for every question I ask you?",
+        "header": "Format",
+        "options": [
+          {
+            "label": "Use this format (Recommended)",
+            "description": "Save this format as confirmed. I'll use it for every question and won't ask again unless the format changes."
+          },
+          {
+            "label": "Not yet",
+            "description": "Don't save it. I'll show it and ask again next time."
+          }
+        ],
+        "multiSelect": false
+      }
+    ],
+    "answers": {
+      "Should I use this format for every question I ask you?": "Use this format (Recommended)"
+    },
+    "annotations": {}
+  },
+  "tool_response": {
+    "questions": [
+      {
+        "question": "Should I use this format for every question I ask you?",
+        "header": "Format",
+        "options": [
+          {
+            "label": "Use this format (Recommended)",
+            "description": "Save this format as confirmed. I'll use it for every question and won't ask again unless the format changes."
+          },
+          {
+            "label": "Not yet",
+            "description": "Don't save it. I'll show it and ask again next time."
+          }
+        ],
+        "multiSelect": false
+      }
+    ],
+    "answers": {
+      "Should I use this format for every question I ask you?": "Use this format (Recommended)"
+    },
+    "annotations": {}
+  },
+  "tool_use_id": "toolu_01LQEiwcCjahY6iu1NDKgVv1",
+  "duration_ms": 1
+}

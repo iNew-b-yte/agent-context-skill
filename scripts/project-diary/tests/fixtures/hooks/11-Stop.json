@@ -1,0 +1,15 @@
+{
+  "session_id": "0591d874-c329-4fb5-9109-39139c9d9191",
+  "transcript_path": "{{HOME}}\\.claude\\projects\\{{PROJECT_SLUG}}\\0591d874-c329-4fb5-9109-39139c9d9191.jsonl",
+  "cwd": "{{PROJECT}}",
+  "prompt_id": "9ac02c02-2eef-44e4-8a69-1d2b0fe5856e",
+  "permission_mode": "default",
+  "effort": {
+    "level": "medium"
+  },
+  "hook_event_name": "Stop",
+  "stop_hook_active": false,
+  "last_assistant_message": "I ran all five steps in order, and each did what was expected:\n\n1. **Write:** created `notes.txt` containing `alpha`.\n2. **Edit:** changed `alpha` to `beta`.\n3. **`git status --short`:** listed three untracked files: `err.txt`, `notes.txt` and `out.jsonl`.\n4. **`exit 3`:** failed with exit code 3, as expected.\n5. **Agent (general-purpose):** ran `echo helper-ran` and reported the output `helper-ran`.\n\nDONE",
+  "background_tasks": [],
+  "session_crons": []
+}

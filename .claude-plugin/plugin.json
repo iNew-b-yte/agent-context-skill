@@ -1,0 +1,8 @@
+{
+  "name": "agent-context-skill",
+  "version": "0.2.0",
+  "description": "Keeps Claude's context across agents and sessions: a project map (structure, imports, symbols, coding conventions), one question format, an event-sourced project diary recorded by hooks, and a team leader that runs helpers with word-for-word instructions.",
+  "author": { "name": "Naveen Kumar", "email": "naveenbrothers26@gmail.com" },
+  "license": "MIT",
+  "keywords": ["context", "memory", "event-sourcing", "multi-agent", "code-map", "conventions"]
+}

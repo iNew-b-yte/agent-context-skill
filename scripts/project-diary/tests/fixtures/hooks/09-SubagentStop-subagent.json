@@ -1,0 +1,18 @@
+{
+  "session_id": "0591d874-c329-4fb5-9109-39139c9d9191",
+  "transcript_path": "{{HOME}}\\.claude\\projects\\{{PROJECT_SLUG}}\\0591d874-c329-4fb5-9109-39139c9d9191.jsonl",
+  "cwd": "{{PROJECT}}",
+  "prompt_id": "9ac02c02-2eef-44e4-8a69-1d2b0fe5856e",
+  "permission_mode": "default",
+  "agent_id": "a7650cf7bb4150f48",
+  "agent_type": "general-purpose",
+  "effort": {
+    "level": "medium"
+  },
+  "hook_event_name": "SubagentStop",
+  "stop_hook_active": false,
+  "agent_transcript_path": "{{HOME}}\\.claude\\projects\\{{PROJECT_SLUG}}\\0591d874-c329-4fb5-9109-39139c9d9191\\subagents\\agent-a7650cf7bb4150f48.jsonl",
+  "last_assistant_message": "The command printed exactly this:\n\n```\nhelper-ran\n```",
+  "background_tasks": [],
+  "session_crons": []
+}

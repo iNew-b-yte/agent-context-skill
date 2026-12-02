@@ -1,29 +1,40 @@
 {
   "name": "agent-context-skill",
-  "version": "0.1.0",
-  "description": "Claude skill with project-graph: a multi-language source-analysis script that writes graph JSON of a project's structure, imports and symbol relationships.",
+  "version": "0.2.0",
+  "description": "Claude Code plugin and CLI that keep context across agents and sessions: project map (project-graph, conventions), question format, event-sourced project diary and team leader.",
   "author": "Naveen Kumar",
   "license": "MIT",
   "bin": {
     "agent-context-skill": "bin/agent-context-skill.js"
   },
   "files": [
+    ".claude-plugin",
+    "agents",
     "bin",
     "cli",
+    "hooks",
+    "skills",
     "scripts/project-graph/lib",
     "scripts/project-graph/ARCHITECTURE.md",
+    "scripts/project-conventions/lib",
+    "scripts/project-conventions/ARCHITECTURE.md",
+    "scripts/project-diary/lib",
+    "scripts/project-diary/ARCHITECTURE.md",
+    "scripts/ask-format/lib",
+    "scripts/ask-format/ARCHITECTURE.md",
+    "scripts/team/lib",
+    "scripts/team/ARCHITECTURE.md",
     "README.md",
-    "LICENSE",
-    "SKILL.md"
+    "LICENSE"
   ],
   "engines": {
     "node": ">=18"
   },
   "scripts": {
-    "test": "node --test scripts/project-graph/tests/*.test.js"
+    "test": "node --test tests/*.test.js scripts/*/tests/*.test.js"
   },
   "dependencies": {
-    "fast-xml-parser": "5.11.2",
+    "fast-xml-parser": "5.12.1",
     "jsonc-parser": "3.3.1",
     "pyright": "1.1.414",
     "smol-toml": "1.9.0",

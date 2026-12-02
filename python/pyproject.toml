@@ -8,6 +8,7 @@ dynamic = ["version"]
 description = "Launcher that runs the same-version agent-context-skill npm package; needs Node.js 18 or newer on PATH."
 authors = [{ name = "Naveen Kumar" }]
 license = "MIT"
+license-files = ["LICENSE"]
 
 [project.scripts]
 agent-context-skill = "agent_context_skill.cli:main"

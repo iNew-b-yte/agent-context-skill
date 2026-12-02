@@ -4,7 +4,7 @@
 PACKAGE_NAME = "agent-context-skill"
 
 # Must equal "version" in the repository's package.json (checked by python/tests/test_version.py).
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 
 # Overrides the npm package spec the launcher installs, for example a local .tgz path.
 NPM_SPEC_ENV = "AGENT_CONTEXT_SKILL_NPM_SPEC"

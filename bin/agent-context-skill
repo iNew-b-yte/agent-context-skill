@@ -1,0 +1,3 @@
+#!/bin/sh
+# Plugin launcher: Claude Code puts this folder on the Bash tool's PATH while the plugin is enabled.
+exec node "$(dirname "$0")/agent-context-skill.js" "$@"

@@ -1,0 +1,16 @@
+{
+  "description": "agent-context-skill project diary: records who did what and when (D) and offers the diary at session start.",
+  "hooks": {
+    "SessionStart": [{ "hooks": [{ "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/record.js"], "timeout": 30 }] }],
+    "UserPromptSubmit": [{ "hooks": [{ "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/record.js"], "timeout": 10 }] }],
+    "PostToolUse": [{ "matcher": "Write|Edit|NotebookEdit|Bash|PowerShell|Agent|AskUserQuestion|Skill|TaskCreate|TaskUpdate", "hooks": [{ "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/record.js"], "timeout": 10 }] }],
+    "PostToolUseFailure": [{ "matcher": "Write|Edit|NotebookEdit|Bash|PowerShell|Agent|AskUserQuestion|Skill", "hooks": [{ "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/record.js"], "timeout": 10 }] }],
+    "SubagentStart": [{ "hooks": [{ "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/record.js"], "timeout": 10 }] }],
+    "SubagentStop": [{ "hooks": [{ "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/record.js"], "timeout": 10 }] }],
+    "Stop": [{ "hooks": [{ "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/record.js"], "timeout": 10 }] }],
+    "SessionEnd": [{ "hooks": [{ "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/record.js"], "timeout": 30 }] }],
+    "TaskCreated": [{ "hooks": [{ "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/record.js"], "timeout": 10 }] }],
+    "TaskCompleted": [{ "hooks": [{ "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/record.js"], "timeout": 10 }] }],
+    "TeammateIdle": [{ "hooks": [{ "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/record.js"], "timeout": 10 }] }]
+  }
+}

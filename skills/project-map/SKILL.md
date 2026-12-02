@@ -1,12 +1,12 @@
 ---
-name: agent-context-skill
-description: Gives a bird's-eye view of a codebase with the bundled project-graph tool, which writes graph JSON of a project's folders and files, imports and symbol relationships. Run project-graph only when the user asks for it, for example to map a project or to show its structure, imports or symbol relationships.
+name: project-map
+description: Gives a bird's-eye view of a codebase with two bundled tools. project-graph writes graph JSON of a project's folders and files, imports and symbol relationships; project-conventions reports its coding conventions and style (indentation, quotes, naming, tests, formatter and linter settings) with counts and examples. Run them only when the user asks, for example to map a project, show its structure, imports or symbol relationships, or describe its coding style.
 ---
 
 # agent-context-skill
 
-This skill currently contains one tool, project-graph. Run it only when the user asks for
-it. Do not run it on your own initiative, for example at the start of a session or as a
+This skill contains two tools, project-graph (`map`) and project-conventions
+(`conventions`). Run them only when the user asks for them. Do not run it on your own initiative, for example at the start of a session or as a
 step of another task.
 
 ## Command
@@ -73,3 +73,26 @@ Top level: `{ schemaVersion, project, modes, nodes, edges, diagnostics, stats, c
   - `import-unresolved`, `reference-unresolved`: not resolved; see `status` above.
 - `engines`: `active` or `unavailable-or-failed` for each language.
 - Installed third-party packages never appear as nodes or edges.
+
+## Coding conventions
+
+```bash
+agent-context-skill conventions "<project path>"
+```
+
+JSON on stdout: `{ schemaVersion, project, declared, observed, coverage, diagnostics, limits }`.
+
+- `declared`: settings read from configuration files (`.editorconfig`, Prettier, ESLint,
+  `package.json`, `tsconfig.json`, `pyproject.toml`, `setup.cfg`, `rustfmt.toml`, Checkstyle).
+  Configuration written as code, and YAML files, show `"status": "present, not read"`; they
+  are never executed.
+- `observed.byLanguage.<language>`: indentation (style and width), line endings, final
+  newline, line length (`max`, `p95`), quotes (JS/TS/Python), semicolons and module system
+  (JS/TS), declaration naming per kind, and file-name style.
+- `observed.tests`: test file naming patterns and whether tests sit in a separate folder.
+- Each item is `{ value, share, counts, examples }`. `value` is stated only when one choice
+  reaches 80% of the counted cases; otherwise it is `"mixed"`. Quote the counts and the
+  `file:line` examples when you describe a convention; do not state one that has no counts.
+- Single-word names fit several styles; they appear as `lowercase`/`UPPERCASE` in `counts`
+  and are left out of `share`.
+- Design or architecture patterns are not detected; see `limits`.

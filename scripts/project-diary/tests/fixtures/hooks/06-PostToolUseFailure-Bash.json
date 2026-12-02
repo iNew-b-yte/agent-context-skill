@@ -1,0 +1,20 @@
+{
+  "session_id": "0591d874-c329-4fb5-9109-39139c9d9191",
+  "transcript_path": "{{HOME}}\\.claude\\projects\\{{PROJECT_SLUG}}\\0591d874-c329-4fb5-9109-39139c9d9191.jsonl",
+  "cwd": "{{PROJECT}}",
+  "prompt_id": "9ac02c02-2eef-44e4-8a69-1d2b0fe5856e",
+  "permission_mode": "default",
+  "effort": {
+    "level": "medium"
+  },
+  "hook_event_name": "PostToolUseFailure",
+  "tool_name": "Bash",
+  "tool_input": {
+    "command": "exit 3",
+    "description": "Exit with status 3 (expected failure)"
+  },
+  "tool_use_id": "toolu_01UR63Kj8JQHJUeSZE3u6SRf",
+  "error": "Exit code 3",
+  "is_interrupt": false,
+  "duration_ms": 66
+}

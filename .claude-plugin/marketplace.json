@@ -1,0 +1,8 @@
+{
+  "name": "agent-context",
+  "owner": { "name": "Naveen Kumar" },
+  "description": "Marketplace for the agent-context-skill Claude Code plugin.",
+  "plugins": [
+    { "name": "agent-context-skill", "source": "./", "description": "Project map, question format, event-sourced project diary and team leader for Claude Code." }
+  ]
+}

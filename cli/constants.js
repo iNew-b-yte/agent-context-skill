@@ -12,7 +12,11 @@ module.exports = Object.freeze({
   HELP_FLAGS,
   VERSION_FLAGS,
   SUBCOMMANDS: Object.freeze({
-    MAP: Object.freeze({ name: 'map', summary: "Graph JSON of a project's structure, imports and symbol relationships (project-graph)" })
+    MAP: Object.freeze({ name: 'map', summary: "Graph JSON of a project's structure, imports and symbol relationships (project-graph)" }),
+    CONVENTIONS: Object.freeze({ name: 'conventions', summary: 'Coding conventions and style of a project, with counts and examples (project-conventions)' }),
+    DIARY: Object.freeze({ name: 'diary', summary: 'Event-sourced project memory: checkpoints, decisions, settings, digest, saved maps (project-diary)' }),
+    ASK_FORMAT: Object.freeze({ name: 'ask-format', summary: "The one question format: show it, check or record the user's confirmation (ask-format)" }),
+    TEAM: Object.freeze({ name: 'team', summary: 'Tasks with exact, hash-checked instructions, messages between helpers, and verification (team)' })
   }),
   HELP: Object.freeze({
     USAGE: `${COMMAND_NAME} <command> [options]`,

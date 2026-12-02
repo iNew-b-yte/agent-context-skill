@@ -25,7 +25,15 @@ class CommandRegistry {
 // Handlers are required lazily so `--help` and `--version` load no internal script.
 const registry = new CommandRegistry()
   .register(SUBCOMMANDS.MAP.name, SUBCOMMANDS.MAP.summary,
-    (args, context) => require('../scripts/project-graph/lib/cli/run').run(args, context));
+    (args, context) => require('../scripts/project-graph/lib/cli/run').run(args, context))
+  .register(SUBCOMMANDS.CONVENTIONS.name, SUBCOMMANDS.CONVENTIONS.summary,
+    (args, context) => require('../scripts/project-conventions/lib/cli/run').run(args, context))
+  .register(SUBCOMMANDS.DIARY.name, SUBCOMMANDS.DIARY.summary,
+    (args, context) => require('../scripts/project-diary/lib/cli/run').run(args, context))
+  .register(SUBCOMMANDS.ASK_FORMAT.name, SUBCOMMANDS.ASK_FORMAT.summary,
+    (args, context) => require('../scripts/ask-format/lib/cli/run').run(args, context))
+  .register(SUBCOMMANDS.TEAM.name, SUBCOMMANDS.TEAM.summary,
+    (args, context) => require('../scripts/team/lib/cli/run').run(args, context));
 
 function table(rows) {
   const width = Math.max(...rows.map(([label]) => label.length)) + HELP.COLUMN_GAP;

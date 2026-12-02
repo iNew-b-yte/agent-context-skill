@@ -1,29 +1,70 @@
 # agent-context-skill
 
-`agent-context-skill` is a Claude skill that anyone can install. It gives Claude a
-bird's-eye view of a codebase. Currently it contains one tool, **project-graph**: a
-multi-language source-analysis script that writes graph JSON of a project's
-structure, imports and symbol relationships. The skill runs project-graph only when
-the user asks for it.
+A Claude Code plugin (and command-line tool) that keeps Claude's context across agents and
+sessions, so a big project can be worked on by many agents over many sessions without
+forgetting things, making things up, or explaining everything again. It has four parts:
+
+| Part | Skill | What it does |
+|---|---|---|
+| Project map | `/agent-context-skill:project-map` | Graph JSON of a project's structure, imports and symbol relationships (`map`), and its coding conventions and style (`conventions`). Runs only when the user asks. |
+| Question format | `/agent-context-skill:ask-format` | One format for every question Claude asks the user. The user confirms it once; every answer is recorded as a decision. |
+| Project diary | `/agent-context-skill:project-diary` | Event-sourced memory: hooks record prompts, file changes, commands, helpers, questions and decisions with times; checkpoints store the git commit; a size-capped digest is offered at session start. |
+| Team leader | `/agent-context-skill:team-lead <goal>` | Splits a goal into tasks with exact, hash-checked instructions, runs helper agents in parallel, lets them message each other, and checks every result against the recorded events. |
 
 ## Install
 
-Node.js 18 or newer is required.
+Node.js 18 or newer and git are required. On Windows the plugin's commands run in Git Bash
+(the Bash tool).
+
+### As a Claude Code plugin (skills, hooks, helper agent and the `agent-context-skill` command)
+
+From a local copy of this repository:
 
 ```bash
-# npm
-npm install -g agent-context-skill
-
-# pip: a launcher that runs the same-version npm package (Node.js 18+ must be on PATH)
-pip install agent-context-skill
-
-# or run without installing
-npx agent-context-skill map --structure ./my-project
+claude plugin marketplace add <path to this repository>
+claude plugin install agent-context-skill@agent-context
 ```
 
-The package must be published before these commands work from the npm and PyPI
-registries. From this checkout, run `npm install` and use
-`node bin/agent-context-skill.js` in place of `agent-context-skill`.
+To try it for one session without installing: `claude --plugin-dir <path to this repository>`
+(run `npm install` in the repository first; plugins loaded from a folder are not installed by
+Claude Code). After publishing to GitHub, `claude plugin marketplace add <owner>/<repo>`
+replaces the local path.
+
+While the plugin is enabled, `agent-context-skill` is on the PATH of Claude's Bash tool.
+Plugins can run code on your computer; read `hooks/hooks.json` before installing.
+
+### As a command-line tool only
+
+```bash
+npm install -g agent-context-skill     # npm
+pip install agent-context-skill        # pip launcher: runs the same-version npm package (Node.js 18+ on PATH)
+npx agent-context-skill --help         # without installing
+```
+
+The packages must be published before these work from the npm and PyPI registries. From this
+checkout, run `npm install` and use `node bin/agent-context-skill.js` in place of
+`agent-context-skill`.
+
+## Commands
+
+```text
+agent-context-skill <command> [options]
+
+Commands:
+  map            Graph JSON of a project's structure, imports and symbol relationships (project-graph)
+  conventions    Coding conventions and style of a project, with counts and examples (project-conventions)
+  diary          Event-sourced project memory: checkpoints, decisions, settings, digest, saved maps (project-diary)
+  ask-format     The one question format: show it, check or record the user's confirmation (ask-format)
+  team           Tasks with exact, hash-checked instructions, messages between helpers, and verification (team)
+
+Options:
+  --help, -h       Show this help
+  --version, -v    Show package version
+
+Run "agent-context-skill <command> --help" for the options of a command.
+```
+
+Errors are printed as `agent-context-skill: <message>` on stderr with exit code 1.
 
 ## project-graph: `agent-context-skill map`
 
@@ -53,21 +94,7 @@ for the installed version.
 
 ### Commands and options
 
-The exact `--help` output:
-
-```text
-$ agent-context-skill --help
-agent-context-skill <command> [options]
-
-Commands:
-  map    Graph JSON of a project's structure, imports and symbol relationships (project-graph)
-
-Options:
-  --help, -h       Show this help
-  --version, -v    Show package version
-
-Run "agent-context-skill <command> --help" for the options of a command.
-```
+The exact `map --help` output (the top-level help is under "Commands" above):
 
 ```text
 $ agent-context-skill map --help
@@ -195,3 +222,165 @@ unresolved local imports and ambiguous symbols are explicitly reported.
 
 The implementation boundaries and graph contract are documented in
 [ARCHITECTURE.md](scripts/project-graph/ARCHITECTURE.md).
+
+## project-conventions: `agent-context-skill conventions`
+
+Reports a project's coding conventions and style. Like project-graph, it reads the
+target project without building or running it and never writes into it.
+
+```bash
+agent-context-skill conventions ./my-project > conventions.json
+```
+
+```text
+project-conventions — coding conventions and style of a project
+
+  agent-context-skill conventions [path]
+
+The path defaults to the current directory. JSON is written to stdout:
+  declared   settings read from configuration files (never executed)
+  observed   per-language measurements with counts and file:line examples
+  coverage   files analyzed per language
+
+Options:
+  --help, -h       Show this help
+  --version, -v    Show package version
+
+Analysis reads source without building or executing the project and never writes into it.
+```
+
+- **declared**: `.editorconfig`, Prettier (`.prettierrc`, `.prettierrc.json`, `.prettierrc.toml`,
+  `package.json` `prettier`), ESLint (`.eslintrc`, `.eslintrc.json`: `extends` and style rules),
+  `package.json` (`type`, test/lint/format scripts, known test/lint/format tools),
+  `tsconfig*.json` (`strict`, `module`, `target`), `pyproject.toml` (`[tool.black|ruff|isort|pytest|mypy|flake8]`),
+  `setup.cfg` (`[flake8]`, `[pycodestyle]`, `[isort]`, `[tool:pytest]`), `rustfmt.toml` and
+  `checkstyle*.xml` (presence). Configuration written as code and YAML files are listed as
+  `"present, not read"`.
+- **observed** per language: indentation style and width, line endings, final newline, line
+  length (max and 95th percentile), quotes (JS/TS/Python), semicolons and module system
+  (JS/TS), declaration naming per kind and file-name style; plus test file patterns and
+  locations.
+- Each observed item is `{ value, share, counts, examples }`. A value is stated only when
+  one choice reaches 80% of the counted cases; otherwise it is `"mixed"`. Strings that
+  contain a quote character, JSX attribute values and Python docstrings are not counted
+  for quote style. Single-word names are counted as `lowercase`/`UPPERCASE` and left out
+  of the share.
+- Design or architecture patterns are not detected.
+
+The implementation is documented in [ARCHITECTURE.md](scripts/project-conventions/ARCHITECTURE.md).
+
+## project-diary: `agent-context-skill diary`
+
+```text
+project-diary — event-sourced memory of a project (one diary per git repository)
+
+  agent-context-skill diary status                         Counts, settings, last checkpoint and map (JSON)
+  agent-context-skill diary digest                         Session-start digest (Markdown, size-capped)
+  agent-context-skill diary compact [--full]               Process new events into state (--full rebuilds)
+  agent-context-skill diary checkpoint "<summary>"         Record a checkpoint with the current git commit
+  agent-context-skill diary decide --question <q> --answer <a> [--header <h>]
+                                            Record a decision by the user
+  agent-context-skill diary setting get <key>              Read a setting (JSON)
+  agent-context-skill diary setting set <key> <value>      Change a setting (recorded as an event)
+  agent-context-skill diary memory <this-time|always|never|no>
+                                            Record the user's memory choice; always/never also set memory.load
+  agent-context-skill diary save-map [--structure] [--imports] [--symbols] [--conventions] [path]
+                                            Run project-graph and/or conventions and save the result
+  agent-context-skill diary log [--since <id|time>] [--type <type>] [--agent <id|type>] [--limit <n>]
+                                            Events in time order (JSON lines)
+  agent-context-skill diary blob <sha256>                  Print stored full text
+
+Common options:
+  --project <path>   Project folder (default: current directory)
+  --session <id>     Session ID to record events under (default: cli)
+  --help, -h         Show this help
+
+Settings: memory.load (ask | always | never), question_format.confirmed (JSON).
+Diary location: AGENT_CONTEXT_SKILL_HOME, or ~/.agent-context-skill.
+```
+
+- **Where:** one diary per git repository (all its worktrees share it), in
+  `~/.agent-context-skill/projects/<name>-<hash>/` or under `AGENT_CONTEXT_SKILL_HOME`. A folder
+  without git gets its own diary.
+- **What is recorded** (by the plugin's hooks, automatically): session start and end, every
+  prompt submitted (this includes scheduled tasks, background reports and cross-session
+  messages, which Claude Code also submits as prompts), file changes by Write/Edit (path, SHA-256
+  and size, not the contents), commands with their output (up to 20,000 characters), tool
+  failures, helper agents (start, stop, the exact delegation prompt), questions asked with
+  AskUserQuestion, and the end of each turn with the git commit. Commands of this tool add
+  checkpoints, decisions, settings, saved maps, tasks and messages. Every event has a UUID,
+  an ISO time, the session, the agent (for helpers) and the actor.
+- **Memory at session start** (`memory.load`): `ask` (default; Claude asks whether to load
+  the diary this time, always or never), `always` (the digest is added to the session), or
+  `never`. Turn loading off with `agent-context-skill diary setting set memory.load never`.
+  Recording stops only when the plugin is disabled.
+- **Digest:** built by code from recorded events (no language-model summary), at most
+  8,000 characters, most important first: settings, decisions, last checkpoint and the files
+  changed after it, open tasks, last saved map, recent activity. Every entry line carries its
+  event ID.
+- **Speed:** new events are processed incrementally (only bytes after the last offset). With
+  100,000 synthetic test events, processing 100 new events and building the digest took 29 ms.
+- **Privacy:** prompts, commands and their output, file paths and decisions are stored on this
+  computer in the user's profile. Nothing is sent anywhere.
+
+The implementation is documented in [ARCHITECTURE.md](scripts/project-diary/ARCHITECTURE.md).
+
+## ask-format: `agent-context-skill ask-format`
+
+```text
+ask-format — the one question format, confirmed by the user once
+
+  agent-context-skill ask-format show                 Print the question format (FORMAT.md)
+  agent-context-skill ask-format status               Whether the user confirmed the current format (JSON)
+  agent-context-skill ask-format confirm [--from-project <id>]
+                                  Record the user's confirmation in this project's diary
+
+Options:
+  --project <path>   Project folder (default: current directory)
+  --session <id>     Session ID to record under (default: cli)
+  --help, -h         Show this help
+```
+
+The format itself is [skills/ask-format/FORMAT.md](skills/ask-format/FORMAT.md) (version in its
+title). The user's confirmation is the setting `question_format.confirmed`
+(`{ version, sha256 }`); a changed format needs a new confirmation. A confirmation of the same
+format in another project counts as well and is recorded in the current project.
+
+## team: `agent-context-skill team`
+
+```text
+team — tasks and messages of the team leader and its helpers, kept in the project diary
+
+  agent-context-skill team task create --owner <name> --paths <glob,glob> --title "<title>" [--source <event-id>] [--force]
+                                  Store the exact instructions read from stdin; prints the task ID and SHA-256
+  agent-context-skill team task get <id> [--hash <sha256>] [--as <name>]
+                                  Print the exact instructions; fails if they do not match the hash
+  agent-context-skill team task update <id> --status <open|claimed|in-progress|blocked|done|cancelled> [--note "<text>"]
+  agent-context-skill team task list [--open]
+  agent-context-skill team send --to <name> [--from <name>]
+                                  Send the message read from stdin (default sender: lead)
+  agent-context-skill team inbox --for <name> [--peek]
+                                  Unread messages with exact text; marks them read unless --peek
+  agent-context-skill team verify <task-id>     Recorded files, commands and failures of the agent(s) that fetched the task
+
+Options:
+  --project <path>   Project folder (default: current directory)
+  --session <id>     Session ID to record under (default: cli)
+  --help, -h         Show this help
+```
+
+- Instructions are stored once as content-addressed text; `task get` prints them byte for byte
+  and refuses a mismatching hash, so a helper acts on exactly what the lead wrote.
+- Owned paths are globs (`**`, `*`, `?`; a folder owns its contents). Overlapping open tasks are
+  refused unless `--force`.
+- `verify` lists what the hooks recorded for the agent(s) that fetched the task: files with
+  hashes, commands with output, failures, files outside the owned paths, and whether the
+  delegation prompt carried the task hash. A claim not backed by these records is unverified.
+- Helpers in the same session, in git worktrees and in other sessions of the same project use
+  the same diary, so the channel works across all of them.
+
+The implementation is documented in [ARCHITECTURE.md](scripts/team/ARCHITECTURE.md).
+
+## License
+
+MIT. See [LICENSE](LICENSE).
