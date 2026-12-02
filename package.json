@@ -41,5 +41,10 @@
     "tree-sitter-wasms": "0.1.13",
     "typescript": "6.0.3",
     "web-tree-sitter": "0.20.8"
+  },
+  "homepage": "https://github.com/iNew-b-yte/agent-context-skill#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/iNew-b-yte/agent-context-skill.git"
   }
 }

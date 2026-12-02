@@ -1,49 +1,113 @@
 # agent-context-skill
 
-A Claude Code plugin (and command-line tool) that keeps Claude's context across agents and
-sessions, so a big project can be worked on by many agents over many sessions without
-forgetting things, making things up, or explaining everything again. It has four parts:
+A Claude Code plugin that keeps Claude's context across agents and sessions. With it, a big
+project can be worked on by many agents over many sessions without Claude forgetting things,
+making things up, or needing everything explained again. It also works as a command-line tool.
 
 | Part | Skill | What it does |
 |---|---|---|
-| Project map | `/agent-context-skill:project-map` | Graph JSON of a project's structure, imports and symbol relationships (`map`), and its coding conventions and style (`conventions`). Runs only when the user asks. |
-| Question format | `/agent-context-skill:ask-format` | One format for every question Claude asks the user. The user confirms it once; every answer is recorded as a decision. |
-| Project diary | `/agent-context-skill:project-diary` | Event-sourced memory: hooks record prompts, file changes, commands, helpers, questions and decisions with times; checkpoints store the git commit; a size-capped digest is offered at session start. |
-| Team leader | `/agent-context-skill:team-lead <goal>` | Splits a goal into tasks with exact, hash-checked instructions, runs helper agents in parallel, lets them message each other, and checks every result against the recorded events. |
+| Project map | `/agent-context-skill:project-map` | Graph JSON of a project's structure, imports and symbol relationships (`map`), plus its coding conventions and style (`conventions`). Runs only when the user asks. |
+| Question format | `/agent-context-skill:ask-format` | One format for every question Claude asks the user. The user confirms it once, and every answer is recorded as a decision. |
+| Project diary | `/agent-context-skill:project-diary` | Event-sourced memory. Hooks record prompts, file changes, commands, helpers, questions and decisions with times. Checkpoints store the git commit, and a size-capped digest is offered at session start. |
+| Team leader | `/agent-context-skill:team-lead <goal>` | Splits a goal into tasks with exact, hash-checked instructions and runs helper agents in parallel. Helpers can message each other, and every result is checked against the recorded events. |
+
+The parts work together:
+- Your answers to the question format are stored in the diary.
+- A project map you ask for is saved in the diary, so the team leader and new sessions can
+  read it.
+- The team leader uses all of them.
+
+## Requirements
+
+- Claude Code (tested with 2.1.318)
+- Node.js 18 or newer, and git
+- On Windows, Git Bash. The plugin's commands run in Claude's Bash tool.
 
 ## Install
 
-Node.js 18 or newer and git are required. On Windows the plugin's commands run in Git Bash
-(the Bash tool).
+### As a Claude Code plugin
 
-### As a Claude Code plugin (skills, hooks, helper agent and the `agent-context-skill` command)
-
-From a local copy of this repository:
+This installs the skills, the hooks, the helper agent, and the `agent-context-skill` command.
 
 ```bash
-claude plugin marketplace add <path to this repository>
+claude plugin marketplace add iNew-b-yte/agent-context-skill
 claude plugin install agent-context-skill@agent-context
 ```
 
-To try it for one session without installing: `claude --plugin-dir <path to this repository>`
-(run `npm install` in the repository first; plugins loaded from a folder are not installed by
-Claude Code). After publishing to GitHub, `claude plugin marketplace add <owner>/<repo>`
-replaces the local path.
+Or inside a Claude Code session:
+
+```text
+/plugin marketplace add iNew-b-yte/agent-context-skill
+/plugin install agent-context-skill@agent-context
+```
 
 While the plugin is enabled, `agent-context-skill` is on the PATH of Claude's Bash tool.
-Plugins can run code on your computer; read `hooks/hooks.json` before installing.
+Plugins run code on your computer, so read [`hooks/hooks.json`](hooks/hooks.json) before
+installing.
 
-### As a command-line tool only
+To try it in one session without installing it:
+
+```bash
+git clone https://github.com/iNew-b-yte/agent-context-skill.git
+cd agent-context-skill && npm install
+claude --plugin-dir /path/to/agent-context-skill
+```
+
+### As a command-line tool
 
 ```bash
 npm install -g agent-context-skill     # npm
-pip install agent-context-skill        # pip launcher: runs the same-version npm package (Node.js 18+ on PATH)
-npx agent-context-skill --help         # without installing
+pip install agent-context-skill        # pip: runs the same-version npm package (Node.js 18+ on PATH)
+npx agent-context-skill --help         # run without installing
 ```
 
-The packages must be published before these work from the npm and PyPI registries. From this
-checkout, run `npm install` and use `node bin/agent-context-skill.js` in place of
-`agent-context-skill`.
+The npm package also contains the whole plugin. After `npm install -g agent-context-skill`,
+you can load it into one Claude Code session with:
+
+```bash
+claude --plugin-dir "$(npm root -g)/agent-context-skill"
+```
+
+From a clone of the repository, run `npm install` and use `node bin/agent-context-skill.js`
+in place of `agent-context-skill`.
+
+## Using it in Claude Code
+
+1. **Start a session in your project.**
+   - If the project already has a diary, Claude asks first whether to load it: this time,
+     always, never, or not now.
+   - Your answer is saved; "always" and "never" stop the question.
+2. **First question.** The first time Claude asks you something, it shows the question
+   format and asks you to confirm it once. Every later question uses that format, and every
+   answer is recorded as a decision.
+3. **Project map.** Ask for it when you want it, for example: "map this project and save it".
+   It is not run on its own.
+4. **Checkpoints.** At milestones, Claude records a checkpoint with the current git commit.
+   The next session rechecks only the files changed after it.
+5. **Team work.** Run `/agent-context-skill:team-lead <goal>`.
+   - The lead shows you the task split for approval, then runs the helpers.
+   - When a helper is unsure, its question is passed to you and your answer is sent back.
+   - The lead checks every result against what was recorded.
+6. **Joining from another session.** To work on an existing task from another session of the
+   same project, run `/agent-context-skill:team-lead join <task ID> <helper name>`.
+
+The diary lives in `~/.agent-context-skill/` (one per git repository, shared by all its
+worktrees). It stores prompts, commands and their output, file paths with hashes, and
+decisions, locally on this computer only. To stop loading it into sessions, run
+`agent-context-skill diary setting set memory.load never`.
+
+## Development
+
+```bash
+npm install
+npm test                                       # all Node tests
+python -m unittest discover -s python/tests    # pip launcher version check
+claude plugin validate . --strict
+```
+
+Two tests depend on language tools: the Java semantic test needs a JDK, and the Rust test is
+skipped without rust-analyzer. Hook tests replay real Claude Code hook payloads from
+`scripts/project-diary/tests/fixtures/hooks/`.
 
 ## Commands
 
