@@ -1,6 +1,6 @@
 {
   "name": "agent-context-skill",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Keeps Claude's context across agents and sessions: a project map (structure, imports, symbols, coding conventions), one question format, an event-sourced project diary recorded by hooks, and a team leader that runs helpers with word-for-word instructions.",
   "author": {
     "name": "Naveen Kumar",
@@ -8,12 +8,26 @@
   },
   "license": "MIT",
   "keywords": [
+    "claude",
+    "claude-code",
+    "claude-code-plugin",
+    "claude-skill",
+    "ai-agents",
+    "multi-agent",
+    "agent-orchestration",
+    "subagents",
     "context",
     "memory",
+    "session-memory",
     "event-sourcing",
-    "multi-agent",
+    "project-diary",
     "code-map",
-    "conventions"
+    "code-graph",
+    "static-analysis",
+    "coding-conventions",
+    "llm",
+    "developer-tools",
+    "cli"
   ],
   "homepage": "https://github.com/iNew-b-yte/agent-context-skill#readme",
   "repository": "https://github.com/iNew-b-yte/agent-context-skill"

@@ -1,8 +1,37 @@
 {
   "name": "agent-context",
-  "owner": { "name": "Naveen Kumar" },
+  "owner": {
+    "name": "Naveen Kumar"
+  },
   "description": "Marketplace for the agent-context-skill Claude Code plugin.",
   "plugins": [
-    { "name": "agent-context-skill", "source": "./", "description": "Project map, question format, event-sourced project diary and team leader for Claude Code." }
+    {
+      "name": "agent-context-skill",
+      "source": "./",
+      "description": "Project map, question format, event-sourced project diary and team leader for Claude Code.",
+      "category": "development",
+      "tags": [
+        "claude",
+        "claude-code",
+        "claude-code-plugin",
+        "claude-skill",
+        "ai-agents",
+        "multi-agent",
+        "agent-orchestration",
+        "subagents",
+        "context",
+        "memory",
+        "session-memory",
+        "event-sourcing",
+        "project-diary",
+        "code-map",
+        "code-graph",
+        "static-analysis",
+        "coding-conventions",
+        "llm",
+        "developer-tools",
+        "cli"
+      ]
+    }
   ]
 }
